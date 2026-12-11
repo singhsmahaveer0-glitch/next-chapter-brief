@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { page } from '../lib/url';
+
+const title = 'Page not found — Next Chapter Brief';
+const description = 'That address does not exist on this site.';
+---
+
+<BaseLayout lang="en" altPath={page('/', 'hi')} title={title} description={description}>
+  <section class="placeholder">
+    <div class="wrap placeholder__inner prose">
+      <p class="eyebrow">404</p>
+      <h1>That page is not here.</h1>
+      <p class="lede">
+        The address may have changed, or the piece may not be published yet.
+        <span lang="hi">यह पृष्ठ मौजूद नहीं है।</span>
+      </p>
+      <p><a class="btn btn--ghost" href={page('/', 'en')}>Back to the home page</a></p>
+    </div>
+  </section>
+</BaseLayout>

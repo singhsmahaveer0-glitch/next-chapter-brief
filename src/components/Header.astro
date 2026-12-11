@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import LanguageToggle from './LanguageToggle.astro';
+import { useTranslations } from '../i18n/ui';
+import { page } from '../lib/url';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang?: Lang; altPath: string }
+const { lang = 'en', altPath } = Astro.props;
+const t = useTranslations(lang);
+
+const links = [
+  { href: page('/briefs', lang), label: t.navBriefs },
+  { href: page('/policy', lang), label: t.navPolicy },
+  { href: page('/explainers', lang), label: t.navExplainer },
+  { href: page('/syllabus', lang), label: t.navSyllabus },
+  { href: page('/about', lang), label: t.navAbout },
+];
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <Logo lang={lang} />
+
+    <nav class="nav" id="site-nav" aria-label={t.navLabel}>
+      <ul class="nav__list">
+        {links.map((link) => (
+          <li><a href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="site-header__tools">
+      <LanguageToggle lang={lang} href={altPath} />
+      <ThemeToggle lang={lang} />
+      <button
+        class="icon-btn nav-toggle"
+        type="button"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label={t.menuOpen}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/ui';
+import { page } from '../lib/url';
+import type { Lang } from '../i18n/ui';
+
+export function getStaticPaths() {
+  const sections = [
+    'briefs', 'policy', 'explainers', 'syllabus', 'about',
+    'corrections', 'disclosure', 'contact',
+  ];
+  return sections.flatMap((section) => [
+    { params: { section }, props: { lang: 'en' as Lang, altSection: section } },
+    { params: { section: `hi/${section}` }, props: { lang: 'hi' as Lang, altSection: section } },
+  ]);
+}
+
+const { lang = 'en', altSection } = Astro.props as { lang: Lang; altSection: string };
+const t = useTranslations(lang);
+const altPath = page(`/${altSection}`, lang === 'hi' ? 'en' : 'hi');
+---
+
+<BaseLayout lang={lang} altPath={altPath} title={`${t.placeholderTitle} — Next Chapter Brief`} description={t.placeholderText}>
+  <section class="placeholder">
+    <div class="wrap placeholder__inner prose">
+      <p class="eyebrow">Phase 1</p>
+      <h1>{t.placeholderTitle}</h1>
+      <p class="lede">{t.placeholderText}</p>
+      <p><a class="btn btn--ghost" href={page('/', lang)}>{t.placeholderBack}</a></p>
+    </div>
+  </section>
+</BaseLayout>

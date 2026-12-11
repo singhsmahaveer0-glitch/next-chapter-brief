@@ -1,0 +1,13 @@
+---
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang?: Lang; href: string }
+const { lang = 'en', href } = Astro.props;
+const t = useTranslations(lang);
+const target = lang === 'en' ? 'hi' : 'en';
+---
+
+<a class="icon-btn lang-btn" href={href} hreflang={target} lang={target} aria-label={t.langSwitch} title={t.langSwitch}>
+  {t.langSwitchShort}
+</a>

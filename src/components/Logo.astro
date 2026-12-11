@@ -1,0 +1,19 @@
+---
+import { useTranslations } from '../i18n/ui';
+import { page, url } from '../lib/url';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const href = page('/', lang);
+---
+
+<a class="brand" href={href} aria-label={`Next Chapter Brief — ${t.navHome}`}>
+  <img class="brand__mark only-light" src={url('/brand/mark.png')} alt="" width="36" height="36" />
+  <img class="brand__mark only-dark" src={url('/brand/mark-dark.png')} alt="" width="36" height="36" />
+  <span class="brand__text">
+    <span class="brand__name">Next Chapter Brief</span>
+    <span class="brand__tag">{t.tagline}</span>
+  </span>
+</a>

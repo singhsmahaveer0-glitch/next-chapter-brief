@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/ui';
+import { page } from '../../lib/url';
+
+const lang = 'hi' as const;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page('/', 'en')}
+  title="Next Chapter Brief — यूपीएससी पाठ्यक्रम के लिए नीति, सरल भाषा में"
+  description="एक स्वतंत्र प्रकाशन जो समाचार, शोध और सरकारी नीति को पढ़कर बताता है कि यूपीएससी सिविल सेवा पाठ्यक्रम के लिए उसका क्या अर्थ है। द्विभाषी, स्रोत-सहित, निष्पक्ष।"
+>
+  <section class="hero">
+    <div class="wrap hero__inner">
+      <p class="eyebrow">{t.heroEyebrow}</p>
+      <h1>यूपीएससी पाठ्यक्रम के लिए <em>नीति, सरल भाषा में</em>।</h1>
+      <p class="lede">{t.heroLede}</p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={page('/syllabus', lang)}>{t.heroPrimary}</a>
+        <a class="btn btn--ghost" href={page('/briefs', lang)}>{t.heroSecondary}</a>
+      </div>
+
+      <p class="stage-strip">{t.heroStages}</p>
+    </div>
+  </section>
+
+  <section class="section section--sunk">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>{t.findHeading}</h2>
+        <p class="lede">{t.findLede}</p>
+      </div>
+
+      <div class="card-grid">
+        <article class="card">
+          <span class="card__rule" aria-hidden="true"></span>
+          <h3>{t.cardBriefsTitle}</h3>
+          <p>{t.cardBriefsText}</p>
+        </article>
+        <article class="card">
+          <span class="card__rule" aria-hidden="true"></span>
+          <h3>{t.cardPolicyTitle}</h3>
+          <p>{t.cardPolicyText}</p>
+        </article>
+        <article class="card">
+          <span class="card__rule" aria-hidden="true"></span>
+          <h3>{t.cardResearchTitle}</h3>
+          <p>{t.cardResearchText}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

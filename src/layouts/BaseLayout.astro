@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { useTranslations } from '../i18n/ui';
+import { url } from '../lib/url';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+  title: string;
+  description: string;
+  altPath: string;
+}
+
+const { lang = 'en', title, description, altPath } = Astro.props;
+const t = useTranslations(lang);
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://nextchapterbrief.com').href;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" href={url('/brand/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={url('/brand/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#FBFAF7" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Next Chapter Brief" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap"
+    />
+
+    <!-- Set the theme before first paint so there is no flash -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ncb-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">{t.skipToContent}</a>
+    <Header lang={lang} altPath={altPath} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+
+        /* ---- theme toggle ---- */
+        var themeBtn = document.querySelector('[data-theme-toggle]');
+        var meta = document.querySelector('meta[name="theme-color"]');
+
+        function syncTheme() {
+          var isDark = root.dataset.theme === 'dark';
+          if (themeBtn) themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          var sun = themeBtn && themeBtn.querySelector('[data-icon="sun"]');
+          var moon = themeBtn && themeBtn.querySelector('[data-icon="moon"]');
+          if (sun) sun.style.display = isDark ? 'block' : 'none';
+          if (moon) moon.style.display = isDark ? 'none' : 'block';
+          if (meta) meta.setAttribute('content', isDark ? '#0F1E35' : '#FBFAF7');
+        }
+
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try { localStorage.setItem('ncb-theme', next); } catch (e) {}
+            syncTheme();
+          });
+        }
+        syncTheme();
+
+        /* ---- mobile navigation ---- */
+        var navBtn = document.querySelector('[data-nav-toggle]');
+        var nav = document.getElementById('site-nav');
+        if (navBtn && nav) {
+          navBtn.addEventListener('click', function () {
+            var open = nav.classList.toggle('is-open');
+            navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

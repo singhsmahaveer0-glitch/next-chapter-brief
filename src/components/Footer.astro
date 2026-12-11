@@ -1,0 +1,50 @@
+---
+import { useTranslations } from '../i18n/ui';
+import { page, url } from '../lib/url';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <img class="only-light" src={url('/brand/mark.png')} alt="" width="36" height="36" />
+        <img class="only-dark" src={url('/brand/mark-dark.png')} alt="" width="36" height="36" />
+        <div>
+          <span class="site-footer__name">Next Chapter Brief</span>
+          <p>{t.footerBlurb}</p>
+        </div>
+      </div>
+
+      <div>
+        <h4>{t.footerSections}</h4>
+        <ul>
+          <li><a href={page('/briefs', lang)}>{t.navBriefs}</a></li>
+          <li><a href={page('/policy', lang)}>{t.navPolicy}</a></li>
+          <li><a href={page('/explainers', lang)}>{t.navExplainer}</a></li>
+          <li><a href={page('/syllabus', lang)}>{t.navSyllabus}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>{t.footerSite}</h4>
+        <ul>
+          <li><a href={page('/about', lang)}>{t.footerAbout}</a></li>
+          <li><a href={page('/corrections', lang)}>{t.footerCorrections}</a></li>
+          <li><a href={page('/disclosure', lang)}>{t.footerDisclosure}</a></li>
+          <li><a href={page('/contact', lang)}>{t.footerContact}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__base">
+      <span>&copy; {year} Next Chapter Brief</span>
+      <span>{t.footerRights}</span>
+    </div>
+  </div>
+</footer>

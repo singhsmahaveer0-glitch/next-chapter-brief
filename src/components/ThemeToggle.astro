@@ -1,0 +1,27 @@
+---
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<button
+  class="icon-btn"
+  type="button"
+  data-theme-toggle
+  aria-pressed="false"
+  aria-label={`${t.themeToDark} / ${t.themeToLight}`}
+  title={`${t.themeToDark} / ${t.themeToLight}`}
+>
+  <svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+  </svg>
+  <svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+    <circle cx="12" cy="12" r="4.2" />
+    <path d="M12 2.2v2.1M12 19.7v2.1M4.4 4.4l1.5 1.5M18.1 18.1l1.5 1.5M2.2 12h2.1M19.7 12h2.1M4.4 19.6l1.5-1.5M18.1 5.9l1.5-1.5" />
+  </svg>
+</button>
