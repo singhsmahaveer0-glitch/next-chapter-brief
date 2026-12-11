@@ -1,0 +1,36 @@
+---
+import type { Post } from '../../lib/posts';
+import type { ContentTypeMeta } from '../../data/content-types';
+import PostCard from './PostCard.astro';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { type: ContentTypeMeta; posts: Post[]; lang: Lang }
+const { type, posts, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<header class="hub-head">
+  <div class="wrap">
+    {posts.length > 0 && (
+      <p class="eyebrow">{posts.length} {posts.length === 1 ? t.pieceWord : t.piecesWord}</p>
+    )}
+    <h1>{type.name[lang]}</h1>
+    <p class="lede">{type.dek[lang]}</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap">
+    {posts.length === 0 ? (
+      <div class="empty-state">
+        <h2>{t.emptyTypeTitle}</h2>
+        <p>{t.emptyTypeText}</p>
+      </div>
+    ) : (
+      <div class="post-list">
+        {posts.map((post) => <PostCard post={post} lang={lang} />)}
+      </div>
+    )}
+  </div>
+</section>

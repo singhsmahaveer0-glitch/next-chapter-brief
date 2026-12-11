@@ -1,0 +1,45 @@
+---
+import type { Post } from '../../lib/posts';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { post: Post; lang: Lang }
+const { post, lang } = Astro.props;
+const t = useTranslations(lang);
+const d = post.data;
+const has = d.prelims_facts.length > 0 || d.mains_angle || d.questions.length > 0;
+---
+
+{d.questions.length > 0 && (
+  <section class="prep" aria-labelledby="prep-heading">
+    <h2 id="prep-heading">{t.prepHeading}</h2>
+
+    {d.prelims_facts.length > 0 && (
+      <div class="prep__block">
+        <p class="prep__label">{t.prelimsBox}</p>
+        <ul class="prep__facts">
+          {d.prelims_facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </div>
+    )}
+
+    {d.mains_angle && (
+      <div class="prep__block">
+        <p class="prep__label">{t.mainsAngle}</p>
+        <p>{d.mains_angle}</p>
+      </div>
+    )}
+
+    <div class="prep__block">
+      <p class="prep__label">{t.practice}</p>
+      <ol class="prep__questions">
+        {d.questions.map((question) => (
+          <li>
+            <p>{question.q}</p>
+            {question.hint && <p class="prep__hint"><strong>{t.hintLabel}:</strong> {question.hint}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}

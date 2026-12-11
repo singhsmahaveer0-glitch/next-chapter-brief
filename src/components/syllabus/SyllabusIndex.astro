@@ -1,0 +1,49 @@
+---
+import StageSwitcher from './StageSwitcher.astro';
+import PaperCard from './PaperCard.astro';
+import { papers, stages, stageNotes } from '../../data/syllabus';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div data-stage-scope>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">{t.navSyllabus}</p>
+      <h1>{t.syllabusTitle}</h1>
+      <p class="lede">{t.syllabusLede}</p>
+      <StageSwitcher lang={lang} />
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="paper-grid">
+        {papers.map((paper) => <PaperCard paper={paper} lang={lang} />)}
+      </div>
+
+      <div class="empty-state" data-stage-empty hidden>
+        <h2>{t.noPostsTitle}</h2>
+        <p>{t.noPostsText}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunk">
+    <div class="wrap">
+      <h2 class="section__title">{t.howStagesWork}</h2>
+      <div class="stage-notes">
+        {stages.map((stage) => (
+          <article class="stage-note">
+            <h3>{stage.name[lang]}</h3>
+            <p>{stageNotes[stage.id][lang]}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>

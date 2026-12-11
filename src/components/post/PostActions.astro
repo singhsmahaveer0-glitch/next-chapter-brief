@@ -1,0 +1,138 @@
+---
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { id: string; lang: Lang }
+const { id, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="post-actions" data-actions data-post-id={id}>
+  <button class="action-btn" type="button" data-save aria-pressed="false" data-saved-label={t.savedLabelShort}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4.5L5 20V5a1 1 0 0 1 1-1Z" />
+    </svg>
+    <span data-save-label>{t.saveLabel}</span>
+  </button>
+
+  <button class="action-btn" type="button" data-revised aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+    <span data-revised-label>{t.revisedLabel}</span>
+  </button>
+
+  <button class="action-btn" type="button" data-notes-toggle aria-expanded="false" aria-controls="post-notes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 4.5h9.5L19 9v10.5H5Z" />
+      <path d="M14 4.5V9h5" />
+    </svg>
+    <span>{t.notesLabel}</span>
+  </button>
+</div>
+
+<div class="note-box" id="post-notes" data-note-box hidden>
+  <label class="field">
+    <span>{t.notesLabel}</span>
+    <textarea rows="5" data-note-input placeholder={t.notesPlaceholder}></textarea>
+  </label>
+  <p class="note-box__status" data-note-status>{t.notesSaved}</p>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-actions]');
+    if (!root) return;
+
+    var id = root.getAttribute('data-post-id');
+    var SAVED = 'ncb:saved';
+    var REVISED = 'ncb:revised';
+    var NOTES = 'ncb:notes';
+
+    function read(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function write(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function has(list, value) {
+      return Array.isArray(list) && list.indexOf(value) !== -1;
+    }
+
+    function toggle(list, value) {
+      var copy = Array.isArray(list) ? list.slice() : [];
+      var at = copy.indexOf(value);
+      if (at === -1) copy.push(value); else copy.splice(at, 1);
+      return copy;
+    }
+
+    var saveBtn = root.querySelector('[data-save]');
+    var saveLabel = root.querySelector('[data-save-label]');
+    var revisedBtn = root.querySelector('[data-revised]');
+    var notesBtn = root.querySelector('[data-notes-toggle]');
+    var box = document.querySelector('[data-note-box]');
+    var input = box.querySelector('[data-note-input]');
+    var status = box.querySelector('[data-note-status]');
+
+    var labels = {
+      save: saveLabel.textContent,
+      saved: saveLabel.getAttribute('data-saved-label') || 'Saved',
+    };
+
+    function paintSave() {
+      var on = has(read(SAVED, []), id);
+      saveBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      saveLabel.textContent = on ? labels.saved : labels.save;
+    }
+
+    function paintRevised() {
+      var on = has(read(REVISED, []), id);
+      revisedBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    saveBtn.addEventListener('click', function () {
+      write(SAVED, toggle(read(SAVED, []), id));
+      paintSave();
+    });
+
+    revisedBtn.addEventListener('click', function () {
+      write(REVISED, toggle(read(REVISED, []), id));
+      paintRevised();
+    });
+
+    notesBtn.addEventListener('click', function () {
+      var open = box.hidden;
+      box.hidden = !open;
+      notesBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) input.focus();
+    });
+
+    var timer;
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var notes = read(NOTES, {});
+        if (input.value.trim()) notes[id] = input.value; else delete notes[id];
+        write(NOTES, notes);
+        status.hidden = false;
+        setTimeout(function () { status.hidden = true; }, 1600);
+      }, 400);
+    });
+
+    var saved = read(NOTES, {});
+    input.value = saved[id] || '';
+
+    paintSave();
+    paintRevised();
+  })();
+</script>

@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/post/PostCard.astro';
+import { seriesList } from '../../../data/series';
+import { allPosts } from '../../../lib/posts';
+import { useTranslations } from '../../../i18n/ui';
+import { page } from '../../../lib/url';
+import type { Lang } from '../../../i18n/ui';
+
+const lang = 'hi' as Lang;
+const t = useTranslations(lang);
+const posts = await allPosts();
+
+const withPosts = seriesList.map((series) => ({
+  series,
+  posts: posts
+    .filter((p) => p.data.series === series.slug)
+    .sort((a, b) => (a.data.series_part ?? 99) - (b.data.series_part ?? 99)),
+}));
+---
+
+<BaseLayout lang={lang} altPath={page('/series', 'en')} title="श्रृंखला — Next Chapter Brief" description={t.seriesLede}>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">{t.siteName}</p>
+      <h1>{t.seriesTitle}</h1>
+      <p class="lede">{t.seriesLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {withPosts.length === 0 && (
+        <div class="empty-state"><h2>{t.emptyTypeTitle}</h2><p>{t.emptyTypeText}</p></div>
+      )}
+
+      {withPosts.map(({ series, posts: list }) => (
+        <section class="series-block">
+          <h2 class="section__title">
+            <a href={`${page('/series', lang)}/${series.slug}`}>{series.name[lang]}</a>
+          </h2>
+          <p class="lede">{series.dek[lang]}</p>
+          <div class="post-list">
+            {list.map((post) => <PostCard post={post} lang={lang} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

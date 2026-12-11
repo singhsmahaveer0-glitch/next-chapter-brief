@@ -1,0 +1,26 @@
+---
+import type { Post } from '../../lib/posts';
+import { postPath, paperLabel, readingTime, typeLabel } from '../../lib/posts';
+import { formatDate } from '../../lib/format';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { post: Post; lang: Lang }
+const { post, lang } = Astro.props;
+const d = post.data;
+const rt = d.reading_time ?? readingTime(post.body);
+---
+
+<a class="post-card" href={postPath(post)}>
+  <div class="post-card__top">
+    <span>{paperLabel(d.gs_paper)}</span>
+    <span>{typeLabel(d.type, lang)}</span>
+    {d.opinion && <span>· {lang === 'hi' ? 'विचार' : 'Opinion'}</span>}
+  </div>
+  <h3>{d.title}</h3>
+  <p>{d.summary}</p>
+  <div class="post-card__meta">
+    <time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>
+    <span>{rt} {lang === 'hi' ? 'मिनट' : 'min read'}</span>
+    {d.sample && <span class="badge badge--soft">{lang === 'hi' ? 'नमूना' : 'Sample'}</span>}
+  </div>
+</a>

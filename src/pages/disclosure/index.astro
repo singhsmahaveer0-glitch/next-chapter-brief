@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { page } from '../../lib/url';
+---
+
+<BaseLayout
+  lang="en"
+  altPath={page('/disclosure', 'hi')}
+  title="Funding & disclosure — Next Chapter Brief"
+  description="Who pays for this publication, what it will not accept, and what is disclosed on every piece."
+>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">Editorial standards</p>
+      <h1>Funding &amp; disclosure</h1>
+      <p class="lede">Independence is a financial arrangement before it is a tone of voice.</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap page-prose">
+      <h2>How this is funded</h2>
+      <p>
+        This is a self-funded, independent publication. It carries no advertising, no sponsored content,
+        no affiliate links and no paid placement of any kind. No coaching institute, political party,
+        company or government body has editorial influence over what is published here.
+      </p>
+      <p>
+        If that ever changes — if the site takes a grant, a subscription, or advertising — the change will
+        be recorded on this page with its date and its terms before it takes effect. A disclosure added
+        afterwards is not a disclosure.
+      </p>
+
+      <h2>Conflicts of interest</h2>
+      <p>
+        Where the author has a financial interest, an affiliation or a personal involvement in a subject,
+        it is stated on the piece itself. The test is simple: would a reader who knew this fact read the
+        piece differently? If yes, it gets disclosed.
+      </p>
+
+      <h2>Sourcing and other people's work</h2>
+      <p>
+        Third-party reporting, analysis and research are summarised and linked to their original source.
+        They are not reproduced in full, and they are not paraphrased closely enough to substitute for
+        reading them. Where a piece responds to someone else's argument, that argument is linked.
+      </p>
+
+      <h2>Tools and assistance</h2>
+      <p>
+        Any automated tool used in drafting, checking or translating a piece is disclosed on that piece.
+        The responsibility for what is published — including every factual claim — remains with the author,
+        not with a tool.
+      </p>
+
+      <h2>Your data</h2>
+      <p>
+        There is no account, no login and no third-party tracker on this site. Fonts are served from this
+        domain rather than from a font CDN, so reading a page does not report your visit to anyone else.
+        Bookmarks, revision marks and personal notes are stored in your own browser and are never sent
+        anywhere.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

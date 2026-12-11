@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SearchApp from '../../components/search/SearchApp.astro';
+import { useTranslations } from '../../i18n/ui';
+import { page } from '../../lib/url';
+import type { Lang } from '../../i18n/ui';
+
+const lang = 'en' as Lang;
+const t = useTranslations(lang);
+---
+
+<BaseLayout lang={lang} altPath={page('/search', 'hi')} title="Search — Next Chapter Brief" description={t.searchLede}>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">{t.siteName}</p>
+      <h1>{t.searchTitle}</h1>
+      <p class="lede">{t.searchLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <SearchApp lang={lang} />
+    </div>
+  </section>
+</BaseLayout>

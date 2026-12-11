@@ -1,0 +1,50 @@
+---
+import { stages } from '../../data/syllabus';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="stage-switch" data-stage-switch role="group" aria-label={t.stageFilterLabel}>
+  <button type="button" data-stage-btn="all" aria-pressed="true">{t.stageAll}</button>
+  {stages.map((stage) => (
+    <button type="button" data-stage-btn={stage.id} aria-pressed="false">{stage.name[lang]}</button>
+  ))}
+</div>
+
+<script is:inline>
+  (function () {
+    if (window.__ncbStage) return;
+    window.__ncbStage = true;
+
+    document.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-stage-btn]');
+      if (!btn) return;
+
+      var group = btn.closest('[data-stage-switch]');
+      if (!group) return;
+
+      var scope = group.closest('[data-stage-scope]') || document;
+      var stage = btn.getAttribute('data-stage-btn');
+
+      group.querySelectorAll('[data-stage-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+
+      var cards = scope.querySelectorAll('[data-stages]');
+      var shown = 0;
+      cards.forEach(function (card) {
+        var list = (card.getAttribute('data-stages') || '').split(' ');
+        var match = stage === 'all' || list.indexOf(stage) !== -1;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+
+      var empty = scope.querySelector('[data-stage-empty]');
+      if (empty) empty.hidden = shown !== 0;
+    });
+  })();
+</script>

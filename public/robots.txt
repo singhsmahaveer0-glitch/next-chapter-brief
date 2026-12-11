@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://singhsmahaveer0-glitch.github.io/next-chapter-brief/sitemap.xml

@@ -1,10 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StageSwitcher from '../../components/syllabus/StageSwitcher.astro';
+import PaperCard from '../../components/syllabus/PaperCard.astro';
+import PostCard from '../../components/post/PostCard.astro';
+import { papers } from '../../data/syllabus';
+import { postsIn } from '../../lib/posts';
 import { useTranslations } from '../../i18n/ui';
 import { page } from '../../lib/url';
+import type { Lang } from '../../i18n/ui';
 
-const lang = 'hi' as const;
+const lang = 'hi' as Lang;
 const t = useTranslations(lang);
+const latest = (await postsIn(lang)).slice(0, 4);
 ---
 
 <BaseLayout
@@ -52,6 +59,44 @@ const t = useTranslations(lang);
           <p>{t.cardResearchText}</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>{t.latestHeading}</h2>
+        <p class="lede">{t.latestLede}</p>
+      </div>
+      <div class="post-list">
+        {latest.map((post) => <PostCard post={post} lang={lang} />)}
+      </div>
+      <p class="section__cta">
+        <a class="btn btn--ghost" href={page('/briefs', lang)}>{t.viewAll}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--sunk" data-stage-scope>
+    <div class="wrap">
+      <div class="section__head">
+        <h2>{t.homeSyllabusHeading}</h2>
+        <p class="lede">{t.homeSyllabusLede}</p>
+        <StageSwitcher lang={lang} />
+      </div>
+
+      <div class="paper-grid">
+        {papers.map((paper) => <PaperCard paper={paper} lang={lang} />)}
+      </div>
+
+      <div class="empty-state" data-stage-empty hidden>
+        <h2>{t.noPostsTitle}</h2>
+        <p>{t.noPostsText}</p>
+      </div>
+
+      <p class="section__cta">
+        <a class="btn btn--ghost" href={page('/syllabus', lang)}>{t.browseAll}</a>
+      </p>
     </div>
   </section>
 </BaseLayout>

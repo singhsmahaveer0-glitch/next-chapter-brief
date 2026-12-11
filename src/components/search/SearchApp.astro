@@ -1,0 +1,193 @@
+---
+import { papers, stages } from '../../data/syllabus';
+import { contentTypes } from '../../data/content-types';
+import { buildIndex, inlineJson } from '../../lib/search-index';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const index = await buildIndex(lang);
+const years = [...new Set(index.map((p) => p.year))].sort((a, b) => b - a);
+const tags = [...new Set(index.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b));
+const safeJson = inlineJson(index);
+---
+
+<div class="search" data-search>
+  <div class="search__controls">
+    <label class="field field--wide">
+      <span>{t.searchLabel}</span>
+      <input type="search" data-q placeholder={t.searchPlaceholder} autocomplete="off" />
+    </label>
+
+    <label class="field">
+      <span>{t.filterPaper}</span>
+      <select data-f="paper">
+        <option value="">{t.allOption}</option>
+        {papers.map((paper) => <option value={paper.slug}>{paper.code} — {paper.name[lang]}</option>)}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>{t.filterTopic}</span>
+      <select data-f="topic">
+        <option value="">{t.allOption}</option>
+        {papers.map((paper) => (
+          <optgroup label={`${paper.code} — ${paper.name[lang]}`}>
+            {paper.topics.map((topic) => (
+              <option value={topic.slug}>{topic.name[lang]}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>{t.filterStage}</span>
+      <select data-f="stage">
+        <option value="">{t.allOption}</option>
+        {stages.map((stage) => <option value={stage.id}>{stage.name[lang]}</option>)}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>{t.filterType}</span>
+      <select data-f="type">
+        <option value="">{t.allOption}</option>
+        {contentTypes.map((type) => <option value={type.id}>{type.name[lang]}</option>)}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>{t.filterTag}</span>
+      <select data-f="tag">
+        <option value="">{t.allOption}</option>
+        {tags.map((tag) => <option value={tag}>{tag}</option>)}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>{t.filterYear}</span>
+      <select data-f="year">
+        <option value="">{t.allOption}</option>
+        {years.map((year) => <option value={String(year)}>{year}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <div class="search__bar">
+    <p class="search__count" data-count aria-live="polite"></p>
+    <button class="btn btn--ghost btn--small" type="button" data-clear>{t.clearFilters}</button>
+  </div>
+
+  <div class="post-list" data-results></div>
+
+  <div class="empty-state" data-empty hidden>
+    <h2>{t.noResults}</h2>
+    <p>{t.searchHint}</p>
+  </div>
+
+  <noscript>
+    <div class="empty-state">
+      <h2>{t.searchNoJsTitle}</h2>
+      <p>{t.searchNoJs}</p>
+    </div>
+  </noscript>
+</div>
+
+<script type="application/json" data-search-data set:html={safeJson}></script>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-search]');
+    if (!root) return;
+
+    var dataEl = document.querySelector('[data-search-data]');
+    var data = [];
+    try { data = JSON.parse(dataEl.textContent || '[]'); } catch (e) { data = []; }
+
+    var q = root.querySelector('[data-q]');
+    var results = root.querySelector('[data-results]');
+    var count = root.querySelector('[data-count]');
+    var empty = root.querySelector('[data-empty]');
+    var selects = {
+      paper: root.querySelector('[data-f="paper"]'),
+      topic: root.querySelector('[data-f="topic"]'),
+      stage: root.querySelector('[data-f="stage"]'),
+      type: root.querySelector('[data-f="type"]'),
+      tag: root.querySelector('[data-f="tag"]'),
+      year: root.querySelector('[data-f="year"]'),
+    };
+
+    var locale = document.documentElement.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    var dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function readableDate(value) {
+      try { return dateFmt.format(new Date(value)); } catch (e) { return value; }
+    }
+
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function card(item) {
+      return (
+        '<a class="post-card" href="' + esc(item.url) + '">' +
+          '<div class="post-card__top"><span>' + esc(item.paperLabel) + '</span>' +
+          '<span>' + esc(item.typeName) + '</span></div>' +
+          '<h3>' + esc(item.title) + '</h3>' +
+          '<p>' + esc(item.summary) + '</p>' +
+          '<div class="post-card__meta"><time datetime="' + esc(item.date) + '">' + esc(readableDate(item.date)) +
+          '</time>' + (item.sample ? '<span class="badge badge--soft">sample</span>' : '') + '</div>' +
+        '</a>'
+      );
+    }
+
+    function apply() {
+      var term = (q.value || '').toLowerCase().trim();
+      var terms = term ? term.split(/\s+/) : [];
+      var out = data.filter(function (item) {
+        if (selects.paper.value && item.paper !== selects.paper.value) return false;
+        if (selects.topic.value && item.topics.indexOf(selects.topic.value) === -1) return false;
+        if (selects.stage.value && item.stages.indexOf(selects.stage.value) === -1) return false;
+        if (selects.type.value && item.type !== selects.type.value) return false;
+        if (selects.tag.value && item.tags.indexOf(selects.tag.value) === -1) return false;
+        if (selects.year.value && String(item.year) !== selects.year.value) return false;
+        if (terms.length) {
+          var hay = (item.title + ' ' + item.summary + ' ' + item.tags.join(' ') + ' ' + item.paperLabel).toLowerCase();
+          for (var i = 0; i < terms.length; i++) {
+            if (hay.indexOf(terms[i]) === -1) return false;
+          }
+        }
+        return true;
+      });
+
+      results.innerHTML = out.map(card).join('');
+      count.textContent = out.length + ' / ' + data.length;
+      empty.hidden = out.length !== 0;
+    }
+
+    var timer;
+    q.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(apply, 120);
+    });
+    Object.keys(selects).forEach(function (key) {
+      selects[key].addEventListener('change', apply);
+    });
+    root.querySelector('[data-clear]').addEventListener('click', function () {
+      q.value = '';
+      Object.keys(selects).forEach(function (key) { selects[key].value = ''; });
+      apply();
+      q.focus();
+    });
+
+    apply();
+  })();
+</script>

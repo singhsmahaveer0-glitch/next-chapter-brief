@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { buildIndex, inlineJson } from '../../../lib/search-index';
+import { useTranslations } from '../../../i18n/ui';
+import { page } from '../../../lib/url';
+import type { Lang } from '../../../i18n/ui';
+
+const lang = 'hi' as Lang;
+const t = useTranslations(lang);
+const index = await buildIndex(lang);
+---
+
+<BaseLayout lang={lang} altPath={page('/saved', 'en')} title="सहेजे गए लेख — Next Chapter Brief" description={t.savedLede}>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">{t.siteName}</p>
+      <h1>{t.savedTitle}</h1>
+      <p class="lede">{t.savedLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap" data-saved-root>
+      <div class="post-list" data-saved-list></div>
+
+      <div class="empty-state" data-saved-empty hidden>
+        <h2>{t.savedEmptyTitle}</h2>
+        <p>{t.savedEmptyText}</p>
+      </div>
+
+      <noscript>
+        <div class="empty-state">
+          <h2>{t.searchNoJsTitle}</h2>
+          <p>{t.searchNoJs}</p>
+        </div>
+      </noscript>
+    </div>
+  </section>
+</BaseLayout>
+
+<script type="application/json" data-index set:html={inlineJson(index)}></script>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-saved-root]');
+    if (!root) return;
+
+    var list = root.querySelector('[data-saved-list]');
+    var empty = root.querySelector('[data-saved-empty]');
+    var index = [];
+    var saved = [];
+    var notes = {};
+
+    try { index = JSON.parse(document.querySelector('[data-index]').textContent || '[]'); } catch (e) {}
+    try { saved = JSON.parse(localStorage.getItem('ncb:saved') || '[]'); } catch (e) {}
+    try { notes = JSON.parse(localStorage.getItem('ncb:notes') || '{}'); } catch (e) {}
+
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    var locale = document.documentElement.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    var dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+
+    var items = index.filter(function (item) { return saved.indexOf(item.url) !== -1; });
+
+    list.innerHTML = items.map(function (item) {
+      var note = notes[item.url];
+      return (
+        '<a class="post-card" href="' + esc(item.url) + '">' +
+          '<div class="post-card__top"><span>' + esc(item.paperLabel) + '</span>' +
+          '<span>' + esc(item.typeName) + '</span></div>' +
+          '<h3>' + esc(item.title) + '</h3>' +
+          '<p>' + esc(item.summary) + '</p>' +
+          (note ? '<p class="saved-note">' + esc(note) + '</p>' : '') +
+          '<div class="post-card__meta"><time datetime="' + esc(item.date) + '">' +
+          esc(dateFmt.format(new Date(item.date))) + '</time></div>' +
+        '</a>'
+      );
+    }).join('');
+
+    empty.hidden = items.length !== 0;
+  })();
+</script>

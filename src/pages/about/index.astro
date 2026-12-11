@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { page } from '../../lib/url';
+---
+
+<BaseLayout
+  lang="en"
+  altPath={page('/about', 'hi')}
+  title="About — Next Chapter Brief"
+  description="An independent, bilingual publication on Indian policy, read through the UPSC Civil Services syllabus."
+>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">About</p>
+      <h1>Next Chapter Brief</h1>
+      <p class="lede">
+        An independent, bilingual publication on Indian policy, read through the UPSC Civil Services
+        syllabus.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap page-prose">
+      <h2>What this is</h2>
+      <p>
+        Every week, a great deal of policy is made in India and very little of it is explained. A scheme
+        is notified, a bill is referred to a committee, a report is released, and the coverage that
+        follows is either a press release or an argument. This publication exists to do the slower thing:
+        read the document, place it against the syllabus, and say what it actually changes.
+      </p>
+      <p>
+        Pieces are organised by the syllabus rather than by the news cycle, so a brief written in
+        November is still findable in April when you revise that paper.
+      </p>
+
+      <h2>How pieces are made</h2>
+      <ul>
+        <li>
+          <strong>Primary documents first.</strong> The Act, the notification, the committee report, the
+          data release — not the summary of the summary.
+        </li>
+        <li>
+          <strong>Sources are listed.</strong> Every piece links to what it is based on, so a claim can be
+          checked rather than trusted.
+        </li>
+        <li>
+          <strong>Opinion is labelled.</strong> Analysis of someone else's argument and the author's own
+          view are kept visibly apart, and an opinion piece carries a disclosure line.
+        </li>
+        <li>
+          <strong>Third-party work is summarised, never reproduced.</strong> Where a piece responds to
+          someone else's writing, the original is linked.
+        </li>
+      </ul>
+
+      <h2>What this is not</h2>
+      <p>
+        It is not a coaching institute. There is no test series to sell, no sponsored content, and no
+        affiliation with any coaching brand, political party or government body. The exam layer — the
+        Prelims facts, the Mains angle, the practice questions — is built into the writing rather than
+        sold separately.
+      </p>
+
+      <h2>Two languages</h2>
+      <p>
+        Pieces are written in English or in Hindi and are marked as such. The interface is available in
+        both. Nothing is machine-translated and presented as original writing; a piece exists in the
+        language it was written in.
+      </p>
+
+      <h2>What is on the site</h2>
+      <ul>
+        <li><strong>News briefs</strong> — a dated 150–250 word note on what happened and why it matters.</li>
+        <li><strong>Explainers</strong> — the background a news item assumes you already have.</li>
+        <li><strong>Policy tracker</strong> — schemes and bills with their status and open questions.</li>
+        <li><strong>Reports and indices</strong> — who published it, what it measures, where India stands.</li>
+        <li><strong>Research notes</strong> — journal articles read for you, with their limitations stated.</li>
+        <li><strong>Exam prep</strong> — a Mains question each day and a Prelims bank with explanations.</li>
+      </ul>
+
+      <p class="page-prose__meta">
+        Questions, corrections or documents worth reading: <a href={page('/contact', 'en')}>get in touch</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

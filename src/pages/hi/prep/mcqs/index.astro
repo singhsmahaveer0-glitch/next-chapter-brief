@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import McqCard from '../../../../components/prep/McqCard.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import { postsIn, postPath } from '../../../../lib/posts';
+import { papers } from '../../../../data/syllabus';
+import { useTranslations } from '../../../../i18n/ui';
+import { page } from '../../../../lib/url';
+import type { Lang } from '../../../../i18n/ui';
+
+const lang = 'hi' as Lang;
+const t = useTranslations(lang);
+const posts = await postsIn(lang);
+
+const groups = papers
+  .map((paper) => ({
+    paper,
+    items: posts
+      .filter((post) => post.data.gs_paper === paper.slug)
+      .flatMap((post) => post.data.mcqs.map((mcq) => ({ post, mcq }))),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout lang={lang} altPath={page('/prep/mcqs', 'en')} title="प्रारंभिक प्रश्न-बैंक — Next Chapter Brief" description={t.mcqLede}>
+  <header class="hub-head">
+    <div class="wrap">
+      <Breadcrumbs lang={lang} items={[
+        { label: t.breadcrumbHome, href: page('/', lang) },
+        { label: t.prepTitle, href: page('/prep', lang) },
+        { label: t.mcqTitle },
+      ]} />
+      <p class="eyebrow">{t.prepTitle}</p>
+      <h1>{t.mcqTitle}</h1>
+      <p class="lede">{t.mcqLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {groups.length === 0 && (
+        <div class="empty-state"><h2>{t.emptyTypeTitle}</h2><p>{t.emptyTypeText}</p></div>
+      )}
+
+      {groups.map((group) => (
+        <section class="mcq-group">
+          <h2 class="section__title">{group.paper.code} — {group.paper.name[lang]}</h2>
+          {group.items.map(({ post, mcq }) => (
+            <McqCard
+              q={mcq.q}
+              options={mcq.options}
+              answer={mcq.answer}
+              explanation={mcq.explanation}
+              source={{ title: post.data.title, url: postPath(post) }}
+              lang={lang}
+            />
+          ))}
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

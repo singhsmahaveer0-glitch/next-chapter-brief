@@ -1,0 +1,28 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostBody from '../../components/post/PostBody.astro';
+import { postsIn, routeForType } from '../../lib/posts';
+import { page } from '../../lib/url';
+import { articleSchema } from '../../lib/schema';
+import { site } from '../../data/site';
+import type { Lang } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  const posts = await postsIn('en');
+  return posts.map((post) => ({
+    params: { type: routeForType(post.data.type), slug: post.id },
+    props: { id: post.id, altPath: page(`/${routeForType(post.data.type)}`, 'hi') },
+  }));
+}
+
+const lang = 'en' as Lang;
+const { id, altPath } = Astro.props as { id: string; altPath: string };
+const post = (await getEntry('posts', id))!;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://nextchapterbrief.com').href;
+const schema = articleSchema(post, canonical, site.name);
+---
+
+<BaseLayout lang={lang} altPath={altPath} title={`${post.data.title} — Next Chapter Brief`} description={post.data.summary} schema={schema}>
+  <PostBody post={post} lang={lang} />
+</BaseLayout>

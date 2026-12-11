@@ -1,0 +1,74 @@
+---
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  q: string;
+  options: string[];
+  answer: number;
+  explanation?: string;
+  source?: { title: string; url: string };
+  lang: Lang;
+}
+
+const { q, options, answer, explanation, source, lang } = Astro.props;
+const t = useTranslations(lang);
+const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+---
+
+<article class="mcq" data-mcq data-answer={answer}>
+  <p class="mcq__q">{q}</p>
+
+  <ul class="mcq__options">
+    {options.map((option, index) => (
+      <li>
+        <button class="mcq__option" type="button" data-opt={index}>
+          <span class="mcq__letter">{letters[index]}</span>
+          <span>{option}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <div class="mcq__result" data-result hidden>
+    <p class="mcq__answer">
+      <strong>{t.answerLabel}:</strong> {letters[answer]}. {options[answer]}
+    </p>
+    {explanation && <p class="mcq__explanation">{explanation}</p>}
+    {source && (
+      <p class="mcq__source">
+        <a href={source.url}>{source.title}</a>
+      </p>
+    )}
+  </div>
+</article>
+
+<script is:inline>
+  (function () {
+    if (window.__ncbMcq) return;
+    window.__ncbMcq = true;
+
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-opt]');
+      if (!button) return;
+
+      var card = button.closest('[data-mcq]');
+      if (!card || card.dataset.done === 'true') return;
+
+      var answer = parseInt(card.getAttribute('data-answer'), 10);
+      var chosen = parseInt(button.getAttribute('data-opt'), 10);
+      var options = card.querySelectorAll('[data-opt]');
+
+      card.dataset.done = 'true';
+      options.forEach(function (option) {
+        var index = parseInt(option.getAttribute('data-opt'), 10);
+        option.disabled = true;
+        if (index === answer) option.classList.add('is-correct');
+      });
+      if (chosen !== answer) button.classList.add('is-wrong');
+
+      var result = card.querySelector('[data-result]');
+      if (result) result.hidden = false;
+    });
+  })();
+</script>

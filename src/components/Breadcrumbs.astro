@@ -1,0 +1,20 @@
+---
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/ui';
+
+interface Item { label: string; href?: string }
+interface Props { items: Item[]; lang?: Lang }
+
+const { items, lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<nav class="crumbs" aria-label={t.breadcrumbLabel}>
+  <ol>
+    {items.map((item) => (
+      <li>
+        {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

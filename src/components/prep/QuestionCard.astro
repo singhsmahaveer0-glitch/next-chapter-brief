@@ -1,0 +1,28 @@
+---
+import { paperLabel, postPath } from '../../lib/posts';
+import { useTranslations } from '../../i18n/ui';
+import type { Post } from '../../lib/posts';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { post: Post; q: string; hint?: string; lang: Lang; showSource?: boolean }
+const { post, q, hint, lang, showSource = true } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<article class="qotd">
+  <p class="prep__label">{paperLabel(post.data.gs_paper)} · {post.data.title}</p>
+  <p class="qotd__q">{q}</p>
+
+  {hint && (
+    <details class="qotd__hint">
+      <summary>{t.hintLabel}</summary>
+      <p>{hint}</p>
+    </details>
+  )}
+
+  {showSource && (
+    <p class="qotd__link">
+      <a href={postPath(post)}>{t.readContext}</a>
+    </p>
+  )}
+</article>

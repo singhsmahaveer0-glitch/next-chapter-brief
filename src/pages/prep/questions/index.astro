@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import QuestionCard from '../../../components/prep/QuestionCard.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { postsIn } from '../../../lib/posts';
+import { papers } from '../../../data/syllabus';
+import { useTranslations } from '../../../i18n/ui';
+import { page } from '../../../lib/url';
+import type { Lang } from '../../../i18n/ui';
+
+const lang = 'en' as Lang;
+const t = useTranslations(lang);
+const posts = await postsIn(lang);
+
+const groups = papers
+  .map((paper) => ({
+    paper,
+    items: posts
+      .filter((post) => post.data.gs_paper === paper.slug)
+      .flatMap((post) => post.data.questions.map((question) => ({ post, question }))),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout lang={lang} altPath={page('/prep/questions', 'hi')} title="Mains practice questions — Next Chapter Brief" description={t.questionsLede}>
+  <header class="hub-head">
+    <div class="wrap">
+      <Breadcrumbs lang={lang} items={[
+        { label: t.breadcrumbHome, href: page('/', lang) },
+        { label: t.prepTitle, href: page('/prep', lang) },
+        { label: t.questionsTitle },
+      ]} />
+      <p class="eyebrow">{t.prepTitle}</p>
+      <h1>{t.questionsTitle}</h1>
+      <p class="lede">{t.questionsLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {groups.length === 0 && (
+        <div class="empty-state"><h2>{t.emptyTypeTitle}</h2><p>{t.emptyTypeText}</p></div>
+      )}
+
+      {groups.map((group) => (
+        <section class="mcq-group">
+          <h2 class="section__title">{group.paper.code} — {group.paper.name[lang]}</h2>
+          {group.items.map(({ post, question }) => (
+            <QuestionCard post={post} q={question.q} hint={question.hint} lang={lang} />
+          ))}
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

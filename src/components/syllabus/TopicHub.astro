@@ -1,0 +1,58 @@
+---
+import Breadcrumbs from '../Breadcrumbs.astro';
+import PostCard from '../post/PostCard.astro';
+import { page } from '../../lib/url';
+import { useTranslations } from '../../i18n/ui';
+import type { Post } from '../../lib/posts';
+import type { Paper, Topic, Lang } from '../../data/syllabus';
+
+interface Props { paper: Paper; topic: Topic; lang: Lang; posts: Post[] }
+const { paper, topic, lang, posts } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<article>
+  <header class="hub-head">
+    <div class="wrap">
+      <Breadcrumbs
+        lang={lang}
+        items={[
+          { label: t.breadcrumbHome, href: page('/', lang) },
+          { label: t.breadcrumbSyllabus, href: page('/syllabus', lang) },
+          { label: paper.name[lang], href: `${page('/syllabus', lang)}/${paper.slug}` },
+          { label: topic.name[lang] },
+        ]}
+      />
+      <p class="eyebrow">{paper.code} · {paper.name[lang]}</p>
+      <h1>{topic.name[lang]}</h1>
+      <p class="lede">{topic.blurb[lang]}</p>
+      <ul class="tag-row">
+        <li class="tag-row__label">{t.subtopicsWord}</li>
+        {topic.subs.map((sub) => <li class="tag">{sub[lang]}</li>)}
+      </ul>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {posts.length === 0 ? (
+        <div class="empty-state">
+          <h2>{t.noPostsTitle}</h2>
+          <p>{t.noPostsText}</p>
+          <p class="empty-state__back">
+            <a class="btn btn--ghost" href={`${page('/syllabus', lang)}/${paper.slug}`}>
+              {t.backToPaper} {paper.name[lang]}
+            </a>
+          </p>
+        </div>
+      ) : (
+        <>
+          <h2 class="section__title">{t.postsInTopic}</h2>
+          <div class="post-list">
+            {posts.map((post) => <PostCard post={post} lang={lang} />)}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</article>

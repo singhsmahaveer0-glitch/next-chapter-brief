@@ -1,0 +1,68 @@
+---
+import Breadcrumbs from '../Breadcrumbs.astro';
+import PostCard from '../post/PostCard.astro';
+import { url, page } from '../../lib/url';
+import { stages } from '../../data/syllabus';
+import { useTranslations } from '../../i18n/ui';
+import type { Post } from '../../lib/posts';
+import type { Paper, Lang } from '../../data/syllabus';
+
+interface Props { paper: Paper; lang: Lang; posts: Post[] }
+const { paper, lang, posts } = Astro.props;
+const t = useTranslations(lang);
+const stageNames = paper.stages.map(
+  (id) => stages.find((s) => s.id === id)?.name[lang] ?? id,
+);
+---
+
+<article>
+  <header class="hub-head">
+    <div class="wrap">
+      <Breadcrumbs
+        lang={lang}
+        items={[
+          { label: t.breadcrumbHome, href: page('/', lang) },
+          { label: t.breadcrumbSyllabus, href: page('/syllabus', lang) },
+          { label: paper.name[lang] },
+        ]}
+      />
+      <p class="eyebrow">{paper.code}</p>
+      <h1>{paper.name[lang]}</h1>
+      <p class="lede">{paper.blurb[lang]}</p>
+      <ul class="tag-row">
+        <li class="tag-row__label">{t.appearsIn}</li>
+        {stageNames.map((name) => <li class="tag">{name}</li>)}
+      </ul>
+    </div>
+  </header>
+
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title">{t.recentInPaper}</h2>
+        <div class="post-list">
+          {posts.map((post) => <PostCard post={post} lang={lang} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class:list={['section', { 'section--sunk': posts.length > 0 }]}>
+    <div class="wrap">
+      <h2 class="section__title">{t.topicsHeading}</h2>
+      <div class="topic-list">
+        {paper.topics.map((topic) => (
+          <article class="topic-block">
+            <h3>
+              <a href={`${url('/syllabus')}/${paper.slug}/${topic.slug}`}>{topic.name[lang]}</a>
+            </h3>
+            <p>{topic.blurb[lang]}</p>
+            <ul class="chip-row">
+              {topic.subs.map((sub) => <li class="chip">{sub[lang]}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</article>

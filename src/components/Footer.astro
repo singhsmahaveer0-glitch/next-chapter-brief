@@ -1,4 +1,5 @@
 ---
+import Newsletter from './Newsletter.astro';
 import { useTranslations } from '../i18n/ui';
 import { page, url } from '../lib/url';
 import type { Lang } from '../i18n/ui';
@@ -8,6 +9,8 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
+
+<Newsletter lang={lang} />
 
 <footer class="site-footer">
   <div class="wrap">
@@ -28,6 +31,9 @@ const year = new Date().getFullYear();
           <li><a href={page('/policy', lang)}>{t.navPolicy}</a></li>
           <li><a href={page('/explainers', lang)}>{t.navExplainer}</a></li>
           <li><a href={page('/syllabus', lang)}>{t.navSyllabus}</a></li>
+          <li><a href={page('/compilations', lang)}>{t.compilationsTitle}</a></li>
+          <li><a href={page('/series', lang)}>{t.seriesTitle}</a></li>
+          <li><a href={page('/prep', lang)}>{t.prepNav}</a></li>
         </ul>
       </div>
 
@@ -37,6 +43,7 @@ const year = new Date().getFullYear();
           <li><a href={page('/about', lang)}>{t.footerAbout}</a></li>
           <li><a href={page('/corrections', lang)}>{t.footerCorrections}</a></li>
           <li><a href={page('/disclosure', lang)}>{t.footerDisclosure}</a></li>
+          <li><a href={page('/saved', lang)}>{t.savedTitle}</a></li>
           <li><a href={page('/contact', lang)}>{t.footerContact}</a></li>
         </ul>
       </div>

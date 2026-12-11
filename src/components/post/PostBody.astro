@@ -1,0 +1,193 @@
+---
+import { render } from 'astro:content';
+import type { Post } from '../../lib/posts';
+import { typeLabel, routeForType } from '../../lib/posts';
+import PostMeta from './PostMeta.astro';
+import PostActions from './PostActions.astro';
+import ExamPrep from './ExamPrep.astro';
+import Sources from './Sources.astro';
+import CitationBox from './CitationBox.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import { page } from '../../lib/url';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { post: Post; lang: Lang }
+const { post, lang } = Astro.props;
+const t = useTranslations(lang);
+const d = post.data;
+
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const statusLabels: Record<string, string> = {
+  draft: t.statusDraft,
+  active: t.statusActive,
+  amended: t.statusAmended,
+  repealed: t.statusRepealed,
+};
+---
+
+<article>
+  {d.sample && (
+    <div class="sample-banner">
+      <div class="wrap">{t.sampleBanner}</div>
+    </div>
+  )}
+
+  <header class="post__head">
+    <div class="wrap">
+      <Breadcrumbs
+        lang={lang}
+        items={[
+          { label: t.breadcrumbHome, href: page('/', lang) },
+          { label: typeLabel(d.type, lang), href: page(`/${routeForType(d.type)}`, lang) },
+          { label: d.title },
+        ]}
+      />
+      <p class="eyebrow">
+        {typeLabel(d.type, lang)}{d.opinion ? ` · ${t.opinionLabel}` : ''}
+      </p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <PostMeta post={post} lang={lang} />
+      <PostActions id={post.id} lang={lang} />
+    </div>
+  </header>
+
+  <div class="wrap post__body">
+    {d.type === 'explainer' && toc.length > 2 && (
+      <nav class="toc" aria-label={t.tocHeading}>
+        <p class="prep__label">{t.tocHeading}</p>
+        <ol>
+          {toc.map((heading) => (
+            <li class:list={[{ 'toc__sub': heading.depth === 3 }]}>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {d.policy && (
+      <section class="block" aria-labelledby="policy-heading">
+        <h2 id="policy-heading" class="block__title">{t.trackerHeading}</h2>
+        <dl class="kv">
+          <dt>{t.ministryLabel}</dt>
+          <dd>{d.policy.ministry}</dd>
+          <dt>{t.statusLabel}</dt>
+          <dd><span class="status-badge">{statusLabels[d.policy.status] ?? d.policy.status}</span></dd>
+        </dl>
+
+        {d.policy.objectives.length > 0 && (
+          <>
+            <p class="prep__label">{t.objectivesLabel}</p>
+            <ul class="bullet-list">{d.policy.objectives.map((item) => <li>{item}</li>)}</ul>
+          </>
+        )}
+
+        {d.policy.features.length > 0 && (
+          <>
+            <p class="prep__label">{t.featuresLabel}</p>
+            <ul class="bullet-list">{d.policy.features.map((item) => <li>{item}</li>)}</ul>
+          </>
+        )}
+
+        {d.policy.timeline.length > 0 && (
+          <>
+            <p class="prep__label">{t.timelineLabel}</p>
+            <ol class="timeline">
+              {d.policy.timeline.map((entry) => (
+                <li>
+                  <span class="timeline__date">{entry.date}</span>
+                  <span>{entry.event}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
+    )}
+
+    {d.report && (
+      <section class="block" aria-labelledby="report-heading">
+        <h2 id="report-heading" class="block__title">{t.reportHeading}</h2>
+        <dl class="kv">
+          <dt>{t.publisherLabel}</dt>
+          <dd>{d.report.publisher}</dd>
+          {d.report.india_rank && (
+            <>
+              <dt>{t.indiaRankLabel}</dt>
+              <dd>{d.report.india_rank}</dd>
+            </>
+          )}
+        </dl>
+        {d.report.findings.length > 0 && (
+          <ul class="bullet-list">{d.report.findings.map((item) => <li>{item}</li>)}</ul>
+        )}
+      </section>
+    )}
+
+    {d.research && (
+      <section class="block" aria-labelledby="research-heading">
+        <h2 id="research-heading" class="block__title">{t.researchHeading}</h2>
+        <dl class="kv">
+          {d.research.authors.length > 0 && (
+            <>
+              <dt>{t.authorsLabel}</dt>
+              <dd>{d.research.authors.join(', ')}</dd>
+            </>
+          )}
+          {d.research.journal && (
+            <>
+              <dt>{t.journalLabel}</dt>
+              <dd>{d.research.journal}</dd>
+            </>
+          )}
+          {d.research.doi && (
+            <>
+              <dt>{t.doiLabel}</dt>
+              <dd>{d.research.doi}</dd>
+            </>
+          )}
+        </dl>
+
+        {d.research.findings.length > 0 && (
+          <>
+            <p class="prep__label">{t.findingsLabel}</p>
+            <ul class="bullet-list">{d.research.findings.map((item) => <li>{item}</li>)}</ul>
+          </>
+        )}
+
+        {d.research.limitations.length > 0 && (
+          <>
+            <p class="prep__label">{t.limitationsLabel}</p>
+            <ul class="bullet-list">{d.research.limitations.map((item) => <li>{item}</li>)}</ul>
+          </>
+        )}
+
+        {d.research.relevance && (
+          <>
+            <p class="prep__label">{t.relevanceLabel}</p>
+            <p>{d.research.relevance}</p>
+          </>
+        )}
+      </section>
+    )}
+
+    {d.disclosure && (
+      <p class="disclosure"><strong>{t.disclosureLabel}:</strong> {d.disclosure}</p>
+    )}
+
+    <ExamPrep post={post} lang={lang} />
+    <Sources post={post} lang={lang} />
+
+    {(d.type === 'research' || d.type === 'explainer' || d.type === 'report') && (
+      <CitationBox post={post} lang={lang} />
+    )}
+  </div>
+</article>

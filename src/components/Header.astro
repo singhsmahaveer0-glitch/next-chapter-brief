@@ -15,6 +15,7 @@ const links = [
   { href: page('/policy', lang), label: t.navPolicy },
   { href: page('/explainers', lang), label: t.navExplainer },
   { href: page('/syllabus', lang), label: t.navSyllabus },
+  { href: page('/prep', lang), label: t.prepNav },
   { href: page('/about', lang), label: t.navAbout },
 ];
 ---
@@ -32,6 +33,13 @@ const links = [
     </nav>
 
     <div class="site-header__tools">
+      <a class="icon-btn" href={page('/search', lang)} aria-label={t.searchLabel} title={t.searchLabel}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+      </a>
       <LanguageToggle lang={lang} href={altPath} />
       <ThemeToggle lang={lang} />
       <button

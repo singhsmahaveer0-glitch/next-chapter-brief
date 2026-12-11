@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/post/PostCard.astro';
+import { allPosts, groupByMonth } from '../../lib/posts';
+import { useTranslations } from '../../i18n/ui';
+import { page } from '../../lib/url';
+import type { Lang } from '../../i18n/ui';
+
+const lang = 'en' as Lang;
+const t = useTranslations(lang);
+const groups = groupByMonth(await allPosts(), lang);
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page('/compilations', 'hi')}
+  title="Monthly Compilations — Next Chapter Brief"
+  description={t.compilationsLede}
+>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">{t.siteName}</p>
+      <h1>{t.compilationsTitle}</h1>
+      <p class="lede">{t.compilationsLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {groups.length === 0 && (
+        <div class="empty-state">
+          <h2>{t.emptyTypeTitle}</h2>
+          <p>{t.emptyTypeText}</p>
+        </div>
+      )}
+
+      {groups.map((group) => (
+        <section class="month-block">
+          <h2 class="section__title">{group.label}</h2>
+          <div class="post-list">
+            {group.posts.map((post) => <PostCard post={post} lang={lang} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

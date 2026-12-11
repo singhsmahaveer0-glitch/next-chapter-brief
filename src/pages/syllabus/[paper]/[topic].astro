@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TopicHub from '../../../components/syllabus/TopicHub.astro';
+import { papers } from '../../../data/syllabus';
+import { postsIn } from '../../../lib/posts';
+import { page } from '../../../lib/url';
+import type { Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return papers.flatMap((paper) =>
+    paper.topics.map((topic) => ({
+      params: { paper: paper.slug, topic: topic.slug },
+      props: { paperSlug: paper.slug, topicSlug: topic.slug },
+    })),
+  );
+}
+
+const lang = 'en' as Lang;
+const { paperSlug, topicSlug } = Astro.props as { paperSlug: string; topicSlug: string };
+const paper = papers.find((p) => p.slug === paperSlug)!;
+const topic = paper.topics.find((x) => x.slug === topicSlug)!;
+const posts = (await postsIn(lang)).filter(
+  (p) => p.data.gs_paper === paper.slug && p.data.topics.includes(topic.slug),
+);
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page(`/syllabus/${paper.slug}/${topic.slug}`, 'hi')}
+  title={`${topic.name.en} — ${paper.name.en} — Next Chapter Brief`}
+  description={topic.blurb.en}
+>
+  <TopicHub paper={paper} topic={topic} lang={lang} posts={posts} />
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import type { Post } from '../../lib/posts';
+import { paperLabel, readingTime } from '../../lib/posts';
+import { formatDate } from '../../lib/format';
+import { page } from '../../lib/url';
+import { useTranslations } from '../../i18n/ui';
+import { getPaper } from '../../data/syllabus';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { post: Post; lang: Lang }
+const { post, lang } = Astro.props;
+const t = useTranslations(lang);
+const d = post.data;
+const rt = d.reading_time ?? readingTime(post.body);
+const paper = getPaper(d.gs_paper);
+const topicNames = d.topics
+  .map((slug) => paper?.topics.find((x) => x.slug === slug))
+  .filter(Boolean);
+---
+
+<div class="meta-bar">
+  <time datetime={d.date.toISOString()}>{t.publishedOn} {formatDate(d.date, lang)}</time>
+  {d.updated && <span>{t.updatedOn} {formatDate(d.updated, lang)}</span>}
+  <span>{rt} {t.minRead}</span>
+  <a href={`${page('/syllabus', lang)}/${d.gs_paper}`}>{paperLabel(d.gs_paper)}</a>
+  <span class="meta-bar__lang">{d.language === 'hi' ? 'हिन्दी' : 'English'}</span>
+</div>
+
+<ul class="chip-row chip-row--tight">
+  {d.exam_stage.map((stage) => <li class="chip">{stage}</li>)}
+  {topicNames.map((topic) => (
+    <li>
+      <a class="chip chip--link" href={`${page('/syllabus', lang)}/${d.gs_paper}/${topic!.slug}`}>
+        {topic!.name[lang]}
+      </a>
+    </li>
+  ))}
+</ul>

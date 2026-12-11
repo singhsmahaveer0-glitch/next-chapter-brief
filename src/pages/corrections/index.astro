@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { page } from '../../lib/url';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  lang="en"
+  altPath={page('/corrections', 'hi')}
+  title="Corrections policy — Next Chapter Brief"
+  description="How errors are reported, checked, corrected and dated on this site."
+>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">Editorial standards</p>
+      <h1>Corrections policy</h1>
+      <p class="lede">
+        A publication that cannot be corrected cannot be trusted. This is how errors are handled here.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap page-prose">
+      <h2>Reporting an error</h2>
+      <p>
+        Write to <a href={`mailto:${site.email}?subject=Correction`}>{site.email}</a> with the link to the
+        piece and the sentence you believe is wrong. If you can, say what the correct position is and
+        where it is documented — a circular, a judgment, a data release. A source makes a correction
+        happen faster than an assertion does.
+      </p>
+
+      <h2>What happens next</h2>
+      <ol>
+        <li>The claim is checked against the original source, not against another summary of it.</li>
+        <li>
+          If it is wrong, the sentence is corrected in place and a dated note is added at the foot of the
+          piece saying what changed.
+        </li>
+        <li>The “Updated” line at the top of the piece is changed, so the revision is visible.</li>
+      </ol>
+
+      <h2>Correction or clarification</h2>
+      <p>
+        A <strong>correction</strong> is for something factually wrong — a number, a name, a date, a
+        status. A <strong>clarification</strong> is for something that was accurate but could reasonably
+        be read the wrong way. Both are noted at the foot of the piece; neither is quietly absorbed.
+      </p>
+
+      <h2>What is not done</h2>
+      <p>
+        Pieces are not deleted because they turned out to be wrong, and they are not rewritten silently.
+        A published piece that is later overtaken by events gets an update, not a replacement. The record
+        of what was said, and when, is part of the value of an archive.
+      </p>
+
+      <h2>Opinion pieces</h2>
+      <p>
+        An argument is not an error. If you disagree with an opinion piece, the response is a reply, not a
+        correction — unless the piece misstates a fact, in which case the same process above applies.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

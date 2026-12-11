@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { page } from '../../lib/url';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  lang="en"
+  altPath={page('/contact', 'hi')}
+  title="Contact — Next Chapter Brief"
+  description="How to reach the author: corrections, documents worth reading, collaborations and permissions."
+>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h1>Get in touch</h1>
+      <p class="lede">
+        One address for everything: <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap page-prose">
+      <h2>Worth writing about</h2>
+      <ul>
+        <li>
+          <strong>Corrections.</strong> Something factually wrong — see the
+          <a href={page('/corrections', 'en')}>corrections policy</a> for what helps most.
+        </li>
+        <li>
+          <strong>Documents and data.</strong> A report, circular or dataset that deserves a piece. A link
+          and a line on why it matters is enough to start.
+        </li>
+        <li>
+          <strong>Collaboration.</strong> Co-writing, translation into another Indian language, or a
+          guest note that fits the editorial standards.
+        </li>
+        <li>
+          <strong>Permissions.</strong> Quoting or reproducing a piece — ask first, and say where it will
+          appear.
+        </li>
+      </ul>
+
+      <h2>Not accepted</h2>
+      <p>
+        Guest posts written to carry a link, paid placements, “sponsored articles”, and requests to remove
+        a piece because someone disagrees with it. Corrections are different, and are always welcome.
+      </p>
+
+      <h2>Writing to a person, not a form</h2>
+      <p>
+        There is no contact form here, and no autoresponder. Mail goes to one inbox and is read by the
+        author. If you are writing about a specific piece, put its title in the subject line.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,17 @@
+---
+import { url } from '../../lib/url';
+import { useTranslations } from '../../i18n/ui';
+import type { Paper, Lang } from '../../data/syllabus';
+
+interface Props { paper: Paper; lang: Lang }
+const { paper, lang } = Astro.props;
+const t = useTranslations(lang);
+const topicLabel = paper.topics.length === 1 ? t.topicWord : t.topicsWord;
+---
+
+<a class="paper-card" href={`${url('/syllabus')}/${paper.slug}`} data-stages={paper.stages.join(' ')}>
+  <span class="paper-card__code">{paper.code}</span>
+  <h3>{paper.name[lang]}</h3>
+  <p class="paper-card__sub">{paper.subtitle[lang]}</p>
+  <span class="paper-card__meta">{paper.topics.length} {topicLabel}</span>
+</a>

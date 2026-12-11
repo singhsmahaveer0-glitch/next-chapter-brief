@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PaperHub from '../../../components/syllabus/PaperHub.astro';
+import { papers } from '../../../data/syllabus';
+import { postsIn } from '../../../lib/posts';
+import { page } from '../../../lib/url';
+import type { Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return papers.map((paper) => ({
+    params: { paper: paper.slug },
+    props: { paperSlug: paper.slug },
+  }));
+}
+
+const lang = 'en' as Lang;
+const { paperSlug } = Astro.props as { paperSlug: string };
+const paper = papers.find((p) => p.slug === paperSlug)!;
+const posts = (await postsIn(lang)).filter((p) => p.data.gs_paper === paper.slug).slice(0, 4);
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page(`/syllabus/${paper.slug}`, 'hi')}
+  title={`${paper.name.en} — Next Chapter Brief`}
+  description={paper.blurb.en}
+>
+  <PaperHub paper={paper} lang={lang} posts={posts} />
+</BaseLayout>

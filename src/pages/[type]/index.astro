@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/post/PostList.astro';
+import { contentTypes } from '../../data/content-types';
+import type { ContentTypeId } from '../../data/content-types';
+import { postsOfType } from '../../lib/posts';
+import { page } from '../../lib/url';
+import type { Lang } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return contentTypes.map((type) => ({
+    params: { type: type.route },
+    props: { typeId: type.id },
+  }));
+}
+
+const lang = 'en' as Lang;
+const { typeId } = Astro.props as { typeId: ContentTypeId };
+const meta = contentTypes.find((t) => t.id === typeId)!;
+const posts = await postsOfType('en', typeId);
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page(`/${meta.route}`, 'hi')}
+  title={`${meta.name.en} — Next Chapter Brief`}
+  description={meta.dek.en}
+>
+  <PostList type={meta} posts={posts} lang={lang} />
+</BaseLayout>

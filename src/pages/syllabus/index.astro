@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SyllabusIndex from '../../components/syllabus/SyllabusIndex.astro';
+import { page } from '../../lib/url';
+import { useTranslations } from '../../i18n/ui';
+import type { Lang } from '../../i18n/ui';
+
+const lang = 'en' as Lang;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page('/syllabus', 'hi')}
+  title="Browse by syllabus — Next Chapter Brief"
+  description={t.syllabusLede}
+>
+  <SyllabusIndex lang={lang} />
+</BaseLayout>

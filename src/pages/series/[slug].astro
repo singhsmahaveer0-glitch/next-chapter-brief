@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/post/PostCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { seriesList } from '../../data/series';
+import { allPosts } from '../../lib/posts';
+import { useTranslations } from '../../i18n/ui';
+import { page } from '../../lib/url';
+import type { Lang } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return seriesList.map((series) => ({ params: { slug: series.slug }, props: { slug: series.slug } }));
+}
+
+const lang = 'en' as Lang;
+const t = useTranslations(lang);
+const { slug } = Astro.props as { slug: string };
+const series = seriesList.find((s) => s.slug === slug)!;
+const posts = (await allPosts())
+  .filter((p) => p.data.series === slug)
+  .sort((a, b) => (a.data.series_part ?? 99) - (b.data.series_part ?? 99));
+---
+
+<BaseLayout lang={lang} altPath={page('/series', 'hi')} title={`${series.name.en} — Next Chapter Brief`} description={series.dek.en}>
+  <header class="hub-head">
+    <div class="wrap">
+      <Breadcrumbs lang={lang} items={[
+        { label: t.breadcrumbHome, href: page('/', lang) },
+        { label: t.seriesTitle, href: page('/series', lang) },
+        { label: series.name[lang] },
+      ]} />
+      <p class="eyebrow">{t.seriesTitle}</p>
+      <h1>{series.name[lang]}</h1>
+      <p class="lede">{series.dek[lang]}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {posts.length === 0 ? (
+        <div class="empty-state"><h2>{t.emptyTypeTitle}</h2><p>{t.emptyTypeText}</p></div>
+      ) : (
+        <div class="post-list">
+          {posts.map((post) => <PostCard post={post} lang={lang} />)}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

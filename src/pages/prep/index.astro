@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import QuestionCard from '../../components/prep/QuestionCard.astro';
+import { postsIn } from '../../lib/posts';
+import { formatDate } from '../../lib/format';
+import { useTranslations } from '../../i18n/ui';
+import { page } from '../../lib/url';
+import type { Lang } from '../../i18n/ui';
+
+const lang = 'en' as Lang;
+const t = useTranslations(lang);
+
+const posts = await postsIn(lang);
+const pool = posts.flatMap((post) =>
+  post.data.questions.map((question) => ({ post, q: question.q, hint: question.hint })),
+);
+const mcqCount = posts.reduce((total, post) => total + post.data.mcqs.length, 0);
+
+const today = new Date();
+const dayNumber = Math.floor(today.valueOf() / 86400000);
+const todays = pool.length > 0 ? pool[dayNumber % pool.length] : undefined;
+---
+
+<BaseLayout
+  lang={lang}
+  altPath={page('/prep', 'hi')}
+  title="Exam Prep — Next Chapter Brief"
+  description={t.prepLede}
+>
+  <header class="hub-head">
+    <div class="wrap">
+      <p class="eyebrow">{t.siteName}</p>
+      <h1>{t.prepTitle}</h1>
+      <p class="lede">{t.prepLede}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      {todays && (
+        <>
+          <div class="section__head">
+            <h2>{t.qotdTitle}</h2>
+            <p class="prep__label">{formatDate(today, lang)}</p>
+          </div>
+          <QuestionCard post={todays.post} q={todays.q} hint={todays.hint} lang={lang} />
+          <p class="prep-note">{t.qotdNote}</p>
+        </>
+      )}
+
+      <div class="card-grid" style="margin-top: 2.6rem;">
+        <a class="card" href={page('/prep/mcqs', lang)}>
+          <span class="card__rule" aria-hidden="true"></span>
+          <h3>{t.mcqTitle}</h3>
+          <p>{t.mcqLede}</p>
+          <span class="paper-card__meta">{mcqCount} {t.questionsWord}</span>
+        </a>
+        <a class="card" href={page('/prep/questions', lang)}>
+          <span class="card__rule" aria-hidden="true"></span>
+          <h3>{t.questionsTitle}</h3>
+          <p>{t.questionsLede}</p>
+          <span class="paper-card__meta">{pool.length} {t.questionsWord}</span>
+        </a>
+        <a class="card" href={page('/saved', lang)}>
+          <span class="card__rule" aria-hidden="true"></span>
+          <h3>{t.savedTitle}</h3>
+          <p>{t.savedLede}</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
